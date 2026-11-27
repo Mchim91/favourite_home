@@ -33,10 +33,24 @@
   var car = road && road.querySelector('.car');
   if (road && path && car) {
     var phone = window.matchMedia('(max-width: 760px)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var dests = [].slice.call(road.querySelectorAll('.dest'));
+    var sign = document.querySelector('.road-section .sign');
+    document.documentElement.classList.add('js');
+    if (sign && 'IntersectionObserver' in window && !still) {
+      new IntersectionObserver(function (es, o) {
+        es.forEach(function (e) { if (e.isIntersecting) { sign.classList.add('on'); o.disconnect(); } });
+      }, { threshold: 0.4 }).observe(sign);
+    } else if (sign) { sign.classList.add('on'); }
     var drive = function () {
       var r = road.getBoundingClientRect();
       var p = (window.innerHeight * 0.55 - r.top) / r.height;
       p = Math.max(0, Math.min(1, p));
+      road.style.setProperty('--undrawn', (100 - Math.min(100, p * 100 + 6)) + '%');
+      dests.forEach(function (d) {
+        var mid = (d.offsetTop + d.offsetHeight / 2) / r.height;
+        if (still || p >= mid - 0.07) d.classList.add('on');
+      });
       if (phone.matches) {
         car.style.left = '';
         car.style.top = (p * 100) + '%';
